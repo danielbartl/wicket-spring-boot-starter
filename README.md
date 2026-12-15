@@ -150,8 +150,7 @@ for the latest released version):
 For tests, add the test starter next to it, in test scope and at the same version as the starter
 (it exists from 0.2.0 on). It brings Wicket's `WicketTester` at the same Wicket version, Spring
 Boot's test starter, and [`@WicketTest`](#testing-pages-with-wickettester). Version 0.3.x also
-brought wicket-testkit; from 0.4.0 on you add it yourself, see
-[Finding components by what they are](#finding-components-by-what-they-are):
+brought [wicket-testkit](#finding-components-by-what-they-are); from 0.4.0 on it doesn't:
 
 ```xml
 <dependency>
@@ -415,33 +414,9 @@ destroyed when the test ends. Use `@WicketTest` instead of `@SpringBootTest`; it
 
 ### Finding components by what they are
 
-[wicket-testkit](https://github.com/danielbartl/wicket-testkit) finds components by type,
-`wicket:id`, label and the row of a list, instead of by paths such as `"orders:1:status"`. The test
-starter 0.3.x brought it and resolved `WicketTestkit` parameters; from 0.4.0 on, add it yourself in
-test scope and wrap the tester:
-
-```xml
-<dependency>
-    <groupId>dev.jbaby</groupId>
-    <artifactId>wicket-testkit</artifactId>
-    <version>0.2.0</version>
-    <scope>test</scope>
-</dependency>
-```
-
-```java
-@Test
-void shipsAnOrder(WicketTester tester) {
-    WicketTestkit kit = WicketTestkit.of(tester);
-    Order order = orders.place("ACME");
-    tester.startPage(OrdersPage.class);
-
-    kit.click(locate(AjaxLink.class).withId("ship").inRowOf(order));
-}
-```
-
-It works with Wicket 10 and 11. The [wicket-testkit guide](https://danielbartl.github.io/wicket-testkit/guide.html)
-covers forms, example tables and failure messages.
+To find components by type, `wicket:id`, label or the row of a list instead of by paths such as
+`"orders:1:status"`, add [wicket-testkit](https://github.com/danielbartl/wicket-testkit) 0.4.0 in
+test scope. The test starter 0.3.x brought it; from 0.4.0 on it doesn't.
 
 ### Tests that start a servlet container
 
