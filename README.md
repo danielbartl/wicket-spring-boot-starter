@@ -173,7 +173,7 @@ Ensure you match the correct starter version with your Spring Boot and Java envi
 
 | Starter Version | Apache Wicket | Spring Boot | Spring Framework | Java |
 | :--- | :--- | :--- | :--- | :--- |
-| `0.4.x` (Upcoming) | `11.0.x` | `4.0.x`, `4.1.x` | `7.0.x` | 21 to 26 |
+| `0.4.x` (Upcoming) | `11.1.x` | `4.0.x`, `4.1.x` | `7.0.x` | 21 to 26 |
 | **`0.3.x`** (Current) | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
 | `0.2.x` | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
 | `0.1.x` | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
