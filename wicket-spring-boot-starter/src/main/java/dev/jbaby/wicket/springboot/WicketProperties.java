@@ -78,6 +78,11 @@ public class WicketProperties {
 	private Set<DispatcherType> dispatcherTypes = EnumSet.of(DispatcherType.REQUEST);
 
 	/**
+	 * How Wicket is fitted to Spring Security, when the application has it.
+	 */
+	private final Security security = new Security();
+
+	/**
 	 * Gets the URL mapping pattern for the Wicket Filter.
 	 *
 	 * @return the filter URL mapping path pattern
@@ -165,5 +170,63 @@ public class WicketProperties {
 	 */
 	public void setDispatcherTypes(Set<DispatcherType> dispatcherTypes) {
 		this.dispatcherTypes = dispatcherTypes;
+	}
+
+	/**
+	 * Gets how Wicket is fitted to Spring Security.
+	 *
+	 * @return the Spring Security settings
+	 */
+	public Security getSecurity() {
+		return security;
+	}
+
+	/**
+	 * How Wicket is fitted to Spring Security, when the application has it.
+	 */
+	public static class Security {
+
+		/**
+		 * Whether Wicket is fitted to Spring Security: Wicket's page listener calls are left to
+		 * Wicket's resource isolation instead of Spring's CSRF check, and Spring Security's refusals
+		 * that reach Wicket are handed back to it.
+		 */
+		private boolean enabled = true;
+
+		/**
+		 * Whether everyone may load the files packaged with Wicket and the application's components
+		 * (wicket/resource/...), so that pages shown before sign-in look right. Resources the
+		 * application generates there stay behind its rules. Applies when the application configures
+		 * authorizeHttpRequests.
+		 */
+		private boolean publicResources = true;
+
+		/**
+		 * @return whether Wicket is fitted to Spring Security
+		 */
+		public boolean isEnabled() {
+			return enabled;
+		}
+
+		/**
+		 * @param enabled whether Wicket is fitted to Spring Security
+		 */
+		public void setEnabled(boolean enabled) {
+			this.enabled = enabled;
+		}
+
+		/**
+		 * @return whether everyone may load Wicket's packaged resources
+		 */
+		public boolean isPublicResources() {
+			return publicResources;
+		}
+
+		/**
+		 * @param publicResources whether everyone may load Wicket's packaged resources
+		 */
+		public void setPublicResources(boolean publicResources) {
+			this.publicResources = publicResources;
+		}
 	}
 }

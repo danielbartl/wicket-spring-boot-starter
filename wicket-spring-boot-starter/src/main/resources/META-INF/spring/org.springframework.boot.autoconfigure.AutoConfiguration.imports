@@ -1,1 +1,2 @@
 dev.jbaby.wicket.springboot.WicketAutoConfiguration
+dev.jbaby.wicket.springboot.security.WicketSecurityAutoConfiguration

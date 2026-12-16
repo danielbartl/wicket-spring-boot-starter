@@ -54,6 +54,7 @@ builds on this one and adds Wicket Oat, Spring Modulith and MongoDB, at versions
 - **IDE Auto-Completion Support**: Ships with built-in configuration metadata, enabling auto-completion and documentation tooltips for Wicket properties in popular IDEs (IntelliJ, Eclipse, VS Code).
 - **Spring MVC Coexistence**: Requests Wicket does not handle fall through to Spring MVC, so `@RestController` endpoints work next to Wicket pages.
 - **HTTP Statuses for Exceptions**: A page lets a "not found" or "refused" from your services through, and the starter answers it with its status, as Spring MVC does: `@ResponseStatus` and `ResponseStatusException` work in Wicket pages too.
+- **Spring Security Support**: When your application has Spring Security, Wicket's forms and Ajax calls work without a CSRF token while Wicket's resource isolation guards them, Wicket's CSS and scripts load before sign-in, and refusals from `@PreAuthorize` send visitors to sign-in or answer 403. Your security configuration needs nothing for it.
 - **DevTools Support**: Works with `spring-boot-devtools` out of the box: automatic restarts, the back button and restored pages keep working with `@SpringBean` fields.
 - **Test Starter**: `wicket-spring-boot-starter-test` brings `WicketTester` at the matching Wicket version, and `@WicketTest` hands each test a tester running your application with `@SpringBean` injection.
 
@@ -61,8 +62,10 @@ builds on this one and adds Wicket Oat, Spring Modulith and MongoDB, at versions
 
 ## How It Works
 
-The starter contributes a single auto-configuration, `WicketAutoConfiguration`. It applies only when
-all of the following hold:
+The starter contributes two auto-configurations: `WicketAutoConfiguration`, and
+`WicketSecurityAutoConfiguration` for applications that have Spring Security (see
+[Using Spring Security](#using-spring-security)). `WicketAutoConfiguration` applies only when all of
+the following hold:
 
 - the application is a **servlet** web application (a reactive application is left alone);
 - Wicket's `WebApplication` and `WicketFilter` are on the classpath;
@@ -137,6 +140,38 @@ mountPage("/errors/404", NotFoundPage.class);
 Keep such pages stateless, so that Wicket renders them within the error dispatch: a stateful page is
 answered with a redirect to its rendered version, and the status would be lost. With Spring
 Security, make `/errors/**` public: it authorizes error dispatches too.
+
+### Using Spring Security
+
+When your application has Spring Security (`spring-boot-starter-security`),
+`WicketSecurityAutoConfiguration` fits Wicket to it. The starter doesn't bring Spring Security itself,
+and your security configuration doesn't have to know about Wicket: the starter contributes
+`Customizer<HttpSecurity>` beans, which Spring Security applies to every `SecurityFilterChain` it
+builds.
+
+- **CSRF.** Wicket's forms and Ajax calls carry no Spring Security CSRF token, so Spring's CSRF check
+  would refuse every one of them. The starter leaves exactly the calls of a page's listeners (form
+  submits, Ajax calls, links) to Wicket, and installs Wicket's `ResourceIsolationRequestCycleListener`,
+  which refuses them when they come from another site, judged by the browser's `Sec-Fetch-Site` and
+  `Origin` headers. The two always come together. Spring MVC endpoints, Wicket's resources and page
+  renders keep Spring's CSRF check. A resource isolation listener your application installs itself
+  is kept.
+- **Wicket's resources.** Everyone may load the CSS, scripts and images packaged with Wicket and with
+  your components (`/wicket/resource/...`), so that a landing or sign-in page built with Wicket looks
+  right before sign-in. Resources your application generates there, such as a download, and page
+  URLs stay behind your rules. This applies when you configure `authorizeHttpRequests`; set
+  `wicket.security.public-resources=false` to leave the packaged files behind your rules as well.
+- **Refusals.** An `AccessDeniedException` (from `@PreAuthorize`, for example) or an
+  `AuthenticationException` that reaches Wicket is handed back to Spring Security, which answers it as
+  for Spring MVC: an anonymous visitor is sent to sign-in and returns to the page afterwards, a signed-in
+  user gets 403. For that, a small filter runs in each security filter chain, directly below Spring
+  Security's exception handling. Wicket keeps the refusal, as without Spring Security, in an Ajax
+  call (its script can't follow a redirect to sign-in), for requests no security filter chain with
+  exception handling covers, and when a request cycle listener of your own answers it first.
+
+What stays yours: signing out (a `POST` to Spring Security's `/logout` with its CSRF token, which
+your UI library's user menu has to send), your sign-in page, and your error pages (see
+[Error pages](#error-pages)). Set `wicket.security.enabled=false` to switch all of this off.
 
 ### Living alongside Spring MVC
 
@@ -259,10 +294,12 @@ proxies for beans declared as classes there, because Java 26 no longer lets Byte
 through `Unsafe`. Wicket 11, and with it 0.4.0, creates them correctly; `SpringBeanClassProxyTest`
 checks it.
 
-Compatibility is checked by the integration test under `wicket-spring-boot-starter/src/it`: a
-project shaped like one generated by Spring Initializr, inheriting from `spring-boot-starter-parent`
-so it runs against exactly the library versions Spring Boot manages. Every build runs it against the
-Spring Boot version in the parent pom; to check another supported line, run from the starter module:
+Compatibility is checked by the integration tests under `wicket-spring-boot-starter/src/it`:
+projects shaped like ones generated by Spring Initializr, inheriting from `spring-boot-starter-parent`
+so they run against exactly the library versions Spring Boot manages. `boot-managed-versions` has
+the starter alone; `spring-security` adds Spring Security and checks, over real HTTP, what
+[Using Spring Security](#using-spring-security) promises. Every build runs them against the Spring
+Boot version in the parent pom; to check another supported line, run from the starter module:
 
 ```bash
 mvn verify -Dspring-boot.version=4.0.8
@@ -432,6 +469,8 @@ The following properties can be configured in your `application.properties` or `
 | `wicket.configuration` | `DEVELOPMENT` | The configuration type: `DEVELOPMENT` or `DEPLOYMENT`. |
 | `wicket.dispatcher-types` | `REQUEST` | Dispatcher types the Wicket filter takes; add `ERROR` for Wicket error pages (see [Error pages](#error-pages)). |
 | `wicket.exception-statuses.enabled` | `true` | Answers exceptions that carry an HTTP status with that status (see [Refusals and missing records](#refusals-and-missing-records)). |
+| `wicket.security.enabled` | `true` | With Spring Security on the classpath, fits Wicket to it (see [Using Spring Security](#using-spring-security)). |
+| `wicket.security.public-resources` | `true` | With Spring Security, lets everyone load the files packaged with Wicket and your components. |
 
 For example:
 ```properties
@@ -613,7 +652,7 @@ Register it as a bean with `@ConditionalOnRequestedDependency("wicket")` in a
 
 ## Building and Releasing
 
-`mvn verify` builds the starter, runs its tests and the integration test under `src/it`. Build with
+`mvn verify` builds the starter, runs its tests and the integration tests under `src/it`. Build with
 JDK 21 to 26, for the reasons given in the [Compatibility Matrix](#compatibility-matrix).
 
 Releases go to Maven Central through the Central Portal, from the Release workflow. Pushing a tag
