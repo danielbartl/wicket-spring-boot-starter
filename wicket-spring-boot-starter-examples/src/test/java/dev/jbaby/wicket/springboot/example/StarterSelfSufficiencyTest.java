@@ -38,16 +38,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * declaring a Spring Boot starter here at compile scope would make this test pass without the
  * starter supplying anything.
  * </p>
- * <p>
- * The filter name is overridden because Wicket keys its application registry by it, so two tests
- * that each start a real container in the same JVM collide on the default name.
- * </p>
  *
  * @author Daniel Bartl
  */
-@SpringBootTest(
-		webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-		properties = "wicket.filter-name=self-sufficiency-filter")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 class StarterSelfSufficiencyTest {
 

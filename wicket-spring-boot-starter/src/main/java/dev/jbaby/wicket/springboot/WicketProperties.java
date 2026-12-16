@@ -40,7 +40,8 @@ public class WicketProperties {
 	/**
 	 * Servlet name of the registered Wicket Filter.
 	 * <p>
-	 * Helps identify the filter in registration logs and configuration contexts. Default is {@code "wicket-filter"}.
+	 * Also names the Wicket application. While another Wicket application in the same JVM holds it,
+	 * {@code -2}, {@code -3} and so on is added. Default is {@code "wicket-filter"}.
 	 * </p>
 	 */
 	private String filterName = "wicket-filter";

@@ -364,7 +364,7 @@ The following properties can be configured in your `application.properties` or `
 |---|---|---|
 | `wicket.enabled` | `true` | Set to `false` to switch the auto-configuration off entirely. |
 | `wicket.filter-path` | `/*` | URL mapping pattern for the Wicket filter. |
-| `wicket.filter-name` | `wicket-filter` | The name of the registered Wicket servlet filter. |
+| `wicket.filter-name` | `wicket-filter` | The name of the registered Wicket servlet filter, which also names the Wicket application. While another Wicket application in the same JVM holds it, `-2`, `-3`, … is added (see [Tests that start a servlet container](#tests-that-start-a-servlet-container)). |
 | `wicket.filter-order` | `Ordered.LOWEST_PRECEDENCE` | Position of the Wicket filter in the servlet filter chain; lower values run earlier. |
 | `wicket.configuration` | `DEVELOPMENT` | The configuration type: `DEVELOPMENT` or `DEPLOYMENT`. |
 
@@ -437,20 +437,22 @@ test scope. The test starter 0.3.x brought it; from 0.4.0 on it doesn't.
 
 ### Tests that start a servlet container
 
-Wicket keys its application registry by the filter name, and Spring keeps test contexts cached for
-the lifetime of the JVM. Two tests that each start a real servlet container therefore collide on the
-default filter name, failing with `Application with name 'wicket-filter' already exists`.
-
-Give each such test its own filter name:
+Wicket keeps its applications in a JVM-wide registry, by the filter's name, and Spring keeps test
+contexts cached for the lifetime of the JVM. While another context in the same JVM holds the name,
+the starter therefore adds a suffix (`wicket-filter-2`, `wicket-filter-3`, …) and logs it, so tests
+that each start a real servlet container with a context of their own run side by side:
 
 ```java
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "wicket.filter-name=my-test-filter")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class MyIntegrationTest {
     // ...
 }
 ```
+
+With one context per JVM, as in production and across DevTools restarts, the filter keeps the
+configured name. It has to: the name also names the Wicket session's attributes in the HTTP session
+and the page store's folder, so it must be the same from one run to the next and on every node of a
+cluster. An application that registers its own `WicketFilter` names it itself.
 
 Tests that do not start a container (the default `MOCK` web environment) are unaffected, because the
 filter is never initialised.

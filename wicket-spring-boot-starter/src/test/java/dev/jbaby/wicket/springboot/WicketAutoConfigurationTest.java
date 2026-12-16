@@ -44,6 +44,37 @@ class WicketAutoConfigurationTest {
 			.withConfiguration(AutoConfigurations.of(WicketAutoConfiguration.class));
 
 	@Test
+	void givenANameAContextStillStartingHasChosen_whenAnotherContextChoosesIt_thenItGetsTheNextFreeName() {
+		// given: Wicket's registry learns a name only when the container starts the filter
+		String first = WicketAutoConfiguration.availableFilterName("starting");
+
+		// when
+		String second = WicketAutoConfiguration.availableFilterName("starting");
+
+		// then
+		assertThat(first).isEqualTo("starting");
+		assertThat(second).isEqualTo("starting-2");
+
+		WicketAutoConfiguration.releaseFilterName(first);
+		WicketAutoConfiguration.releaseFilterName(second);
+	}
+
+	@Test
+	void givenAStartedContextWithoutAServer_whenAnotherContextStarts_thenBothKeepTheConfiguredName() {
+		// given: a context such as one in Spring's test context cache
+		servletContextRunner.run(first -> {
+
+			// when
+			servletContextRunner.run(second -> {
+
+				// then
+				assertThat(first.getBean(FilterRegistrationBean.class).getFilterName()).isEqualTo("wicket-filter");
+				assertThat(second.getBean(FilterRegistrationBean.class).getFilterName()).isEqualTo("wicket-filter");
+			});
+		});
+	}
+
+	@Test
 	void registersDefaultWebApplicationAndFilterWhenNoneProvided() {
 		servletContextRunner.run(context -> {
 			assertThat(context).hasSingleBean(WebApplication.class);

@@ -33,9 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Daniel Bartl
  */
-@SpringBootTest(
-		webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-		properties = "wicket.filter-name=injection-during-init-filter")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(SpringBeanInjectionDuringInitTest.InitInjectionConfig.class)
 class SpringBeanInjectionDuringInitTest {
 

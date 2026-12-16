@@ -13,9 +13,16 @@
  */
 package dev.jbaby.wicket.springboot;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.apache.wicket.Application;
 import org.apache.wicket.protocol.http.WebApplication;
 import org.apache.wicket.protocol.http.WicketFilter;
 import org.apache.wicket.spring.injection.annot.SpringComponentInjector;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -25,6 +32,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.ApplicationListener;
+import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.annotation.Bean;
 
 /**
@@ -48,6 +57,11 @@ import org.springframework.context.annotation.Bean;
 @ConditionalOnProperty(prefix = "wicket", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(WicketProperties.class)
 public class WicketAutoConfiguration {
+
+	private static final Log logger = LogFactory.getLog(WicketAutoConfiguration.class);
+
+	/** Filter names chosen by contexts that haven't closed yet. */
+	private static final Set<String> reservedFilterNames = ConcurrentHashMap.newKeySet();
 
 	/**
 	 * Registers a default {@link WebApplication} bean if the application does not define one.
@@ -116,15 +130,81 @@ public class WicketAutoConfiguration {
 	 */
 	private static FilterRegistrationBean<WicketFilter> configureWicketFilter(
 			WicketProperties properties, WicketFilter filter) {
-		FilterRegistrationBean<WicketFilter> registration = new FilterRegistrationBean<>();
+		FilterRegistrationBean<WicketFilter> registration = new WicketFilterRegistrationBean();
 		registration.setFilter(filter);
 		registration.addUrlPatterns(properties.getFilterPath());
-		registration.setName(properties.getFilterName());
+		registration.setName(availableFilterName(properties.getFilterName()));
 		registration.setOrder(properties.getFilterOrder());
 
 		// Specify configuration parameter mapping for Wicket
 		registration.addInitParameter(WicketFilter.FILTER_MAPPING_PARAM, properties.getFilterPath());
 		registration.addInitParameter("configuration", properties.getConfiguration().name());
 		return registration;
+	}
+
+	/**
+	 * Returns the configured filter name, or, while another application in this JVM holds it, the
+	 * first free one of {@code name-2}, {@code name-3} and so on.
+	 * <p>
+	 * Wicket names the application after its filter and keeps applications in a JVM-wide registry
+	 * by that name, so a second Spring context that starts a servlet container, such as a test with
+	 * a context of its own, would otherwise fail with "Application with name '...' already exists".
+	 * The name has to stay the same from run to run and on every node, though: it names the Wicket
+	 * session's attributes in the HTTP session and the folder of the page store. With one context
+	 * per JVM, as in production and across DevTools restarts, the configured name is always free.
+	 * </p>
+	 * <p>
+	 * The name is reserved while the context starts, until the container has started the filter
+	 * and Wicket's registry holds the name: two contexts starting at the same time get different
+	 * names too.
+	 * </p>
+	 *
+	 * @param name the configured filter name
+	 * @return a filter name no running Wicket application in this JVM holds
+	 */
+	static String availableFilterName(String name) {
+		if (reserve(name)) {
+			return name;
+		}
+		for (int suffix = 2; ; suffix++) {
+			String candidate = name + "-" + suffix;
+			if (reserve(candidate)) {
+				logger.info("Another Wicket application in this JVM is named '" + name + "', so this one is named '"
+						+ candidate + "'. Set wicket.filter-name to choose a name yourself.");
+				return candidate;
+			}
+		}
+	}
+
+	private static boolean reserve(String name) {
+		return Application.get(name) == null && reservedFilterNames.add(name);
+	}
+
+	/**
+	 * Releases a filter name reserved by {@link #availableFilterName}.
+	 *
+	 * @param name the filter name
+	 */
+	static void releaseFilterName(String name) {
+		reservedFilterNames.remove(name);
+	}
+
+	/**
+	 * Releases its filter name once the context has started, when a running container's Wicket
+	 * filter holds it in Wicket's registry, or when the context closes, if it fails to start. A
+	 * context without a container, such as a cached test context, then doesn't keep the name.
+	 */
+	private static final class WicketFilterRegistrationBean extends FilterRegistrationBean<WicketFilter>
+			implements ApplicationListener<ContextRefreshedEvent>, DisposableBean {
+
+		@Override
+		public void onApplicationEvent(ContextRefreshedEvent event) {
+			releaseFilterName(getFilterName());
+		}
+
+		@Override
+		public void destroy() {
+			releaseFilterName(getFilterName());
+		}
 	}
 }

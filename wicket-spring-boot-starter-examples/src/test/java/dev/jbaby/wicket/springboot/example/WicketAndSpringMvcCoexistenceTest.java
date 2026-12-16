@@ -34,9 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Daniel Bartl
  */
-@SpringBootTest(
-		webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-		properties = "wicket.filter-name=mvc-coexistence-filter")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 @Import(WicketAndSpringMvcCoexistenceTest.GreetingController.class)
 class WicketAndSpringMvcCoexistenceTest {

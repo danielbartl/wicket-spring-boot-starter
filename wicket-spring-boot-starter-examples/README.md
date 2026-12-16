@@ -36,6 +36,7 @@ every build rather than drifting out of date as untested sample code:
 | Testing a page with `WicketTester`, without a servlet container | `WicketTesterQuickstartTest` (with the test starter's `@WicketTest`) |
 | That the starter alone is enough to boot a web application | `StarterSelfSufficiencyTest` |
 | wicket-testkit, added in test scope, on the starter's Wicket | `WicketTestkitCompatibilityTest` |
+| Several Spring contexts in one JVM, each with a servlet container | `FilterNamePerContextTest` |
 | A library not named `wicket-*` joining DevTools' restart classloader | `DevToolsLibraryRestartIncludeTest` (with `src/test/resources/META-INF/spring-devtools.properties`) |
 
 ## A note on the dependencies
@@ -46,7 +47,3 @@ embedded servlet container it boots can only have come from the starter. If you 
 dependency here, it almost certainly belongs in the starter instead. In test scope it also has the
 test starter, `wicket-spring-boot-starter-test`, and wicket-testkit, as an application would, and
 DevTools for `DevToolsLibraryRestartIncludeTest`.
-
-Note also that each test which starts a real servlet container sets its own `wicket.filter-name`.
-Wicket keys its application registry by that name and Spring caches test contexts, so tests would
-otherwise collide — see the Testing section of the [starter README](../README.md).
