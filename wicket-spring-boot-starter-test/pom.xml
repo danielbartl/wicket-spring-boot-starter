@@ -40,4 +40,43 @@
 			<artifactId>wicket-tester</artifactId>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- Builds the projects under src/it against the freshly built starter and test starter.
+			     They inherit from spring-boot-starter-parent rather than from this build, so they test
+			     their pages exactly the way a user's application does: through the published poms alone. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-invoker-plugin</artifactId>
+				<configuration>
+					<cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
+					<localRepositoryPath>${project.build.directory}/local-repo</localRepositoryPath>
+					<settingsFile>src/it/settings.xml</settingsFile>
+					<pomIncludes>
+						<pomInclude>*/pom.xml</pomInclude>
+					</pomIncludes>
+					<goals>
+						<goal>verify</goal>
+					</goals>
+					<!-- Passed explicitly so that -Dspring-boot.version=... on the command line also
+					     reaches the test projects (the invoker otherwise filters with the pom's value). -->
+					<filterProperties>
+						<spring-boot.version>${spring-boot.version}</spring-boot.version>
+					</filterProperties>
+					<showErrors>true</showErrors>
+					<skipInvocation>${skipTests}</skipInvocation>
+				</configuration>
+				<executions>
+					<execution>
+						<id>integration-test</id>
+						<goals>
+							<goal>install</goal>
+							<goal>run</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
 </project>

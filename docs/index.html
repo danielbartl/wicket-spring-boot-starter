@@ -784,6 +784,12 @@ wicket.filter-order=0</code></pre>
 							to Spring Security: sign-in for visitors, 403 for signed-in users.
 						</p>
 						<p>Signing out, your sign-in page and your error pages stay yours. Spring MVC keeps Spring&rsquo;s CSRF check.</p>
+						<p>
+							In <code>WicketTester</code> tests, wrap the tester with
+							<a href="https://danielbartl.github.io/wicket-testkit/">wicket-testkit</a>&rsquo;s
+							<code>sameOrigin()</code>: without it, Wicket&rsquo;s resource isolation refuses the
+							tester&rsquo;s form submits and link clicks with 403.
+						</p>
 					</div>
 					<div class="code">
 						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">SecurityConfig.java</span><button class="copy" type="button">Copy</button></div>

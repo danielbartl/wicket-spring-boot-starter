@@ -24,7 +24,7 @@
 
 	<properties>
 		<!-- The version the README recommends -->
-		<wicket-testkit.version>0.4.0</wicket-testkit.version>
+		<wicket-testkit.version>0.5.0</wicket-testkit.version>
 	</properties>
 
 	<dependencies>
