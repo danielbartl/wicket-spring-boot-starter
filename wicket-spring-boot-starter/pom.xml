@@ -76,6 +76,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
+		<!-- SpringExceptionMapper reads spring-web's @ResponseStatus and ErrorResponse. It arrives
+		     through spring-boot-starter-webmvc as well; declared because the starter's code uses it. -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-web</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-configuration-processor</artifactId>
@@ -98,15 +104,6 @@
 		<dependency>
 			<groupId>org.apache.wicket</groupId>
 			<artifactId>wicket-tester</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<!-- WebApplicationContextRunner (used to test WicketAutoConfiguration) needs
-		     spring-web's ConfigurableWebApplicationContext, which isn't pulled in
-		     transitively: spring-boot-autoconfigure's dependencies are all optional, and
-		     wicket-spring excludes spring-web above. -->
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-web</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

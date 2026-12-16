@@ -7,6 +7,12 @@
       "defaultValue": true
     },
     {
+      "name": "wicket.exception-statuses.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether exceptions that carry an HTTP status (ResponseStatusException, ErrorResponse, or a class annotated with @ResponseStatus) anywhere in the cause chain are answered with that status, as in Spring MVC, instead of with Wicket's internal error page. An application's own exception mapper is kept either way.",
+      "defaultValue": true
+    },
+    {
       "name": "wicket.filter-order",
       "defaultValue": 2147483647
     }

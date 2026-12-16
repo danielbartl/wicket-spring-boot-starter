@@ -13,6 +13,10 @@
  */
 package dev.jbaby.wicket.springboot;
 
+import java.util.EnumSet;
+import java.util.Set;
+
+import jakarta.servlet.DispatcherType;
 import org.apache.wicket.RuntimeConfigurationType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.core.Ordered;
@@ -63,6 +67,15 @@ public class WicketProperties {
 	 * </p>
 	 */
 	private int filterOrder = Ordered.LOWEST_PRECEDENCE;
+
+	/**
+	 * Dispatcher types the Wicket filter takes.
+	 * <p>
+	 * Add {@code ERROR} to let the servlet container's error pages (registered with an
+	 * {@code ErrorPageRegistrar}) be Wicket pages. Default is {@code REQUEST}.
+	 * </p>
+	 */
+	private Set<DispatcherType> dispatcherTypes = EnumSet.of(DispatcherType.REQUEST);
 
 	/**
 	 * Gets the URL mapping pattern for the Wicket Filter.
@@ -134,5 +147,23 @@ public class WicketProperties {
 	 */
 	public void setFilterOrder(int filterOrder) {
 		this.filterOrder = filterOrder;
+	}
+
+	/**
+	 * Gets the dispatcher types the Wicket filter takes.
+	 *
+	 * @return the dispatcher types
+	 */
+	public Set<DispatcherType> getDispatcherTypes() {
+		return dispatcherTypes;
+	}
+
+	/**
+	 * Sets the dispatcher types the Wicket filter takes.
+	 *
+	 * @param dispatcherTypes the dispatcher types, for example {@code REQUEST} and {@code ERROR}
+	 */
+	public void setDispatcherTypes(Set<DispatcherType> dispatcherTypes) {
+		this.dispatcherTypes = dispatcherTypes;
 	}
 }

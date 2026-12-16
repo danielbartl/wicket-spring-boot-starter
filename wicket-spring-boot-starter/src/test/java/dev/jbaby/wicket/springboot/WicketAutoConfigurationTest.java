@@ -16,6 +16,7 @@ package dev.jbaby.wicket.springboot;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
 import org.apache.wicket.Page;
 import org.apache.wicket.application.IComponentInstantiationListener;
@@ -71,6 +72,32 @@ class WicketAutoConfigurationTest {
 				assertThat(first.getBean(FilterRegistrationBean.class).getFilterName()).isEqualTo("wicket-filter");
 				assertThat(second.getBean(FilterRegistrationBean.class).getFilterName()).isEqualTo("wicket-filter");
 			});
+		});
+	}
+
+	@Test
+	void givenDispatcherTypes_whenTheContextStarts_thenTheWicketFilterTakesThem() {
+		// given
+		WebApplicationContextRunner configured = servletContextRunner
+				.withPropertyValues("wicket.dispatcher-types=REQUEST,ERROR");
+
+		// when
+		configured.run(context -> {
+
+			// then
+			assertThat(context.getBean(FilterRegistrationBean.class).determineDispatcherTypes())
+					.containsExactlyInAnyOrder(DispatcherType.REQUEST, DispatcherType.ERROR);
+		});
+	}
+
+	@Test
+	void whenTheContextStarts_thenTheWicketFilterTakesOnlyRequestDispatches() {
+		// when
+		servletContextRunner.run(context -> {
+
+			// then
+			assertThat(context.getBean(FilterRegistrationBean.class).determineDispatcherTypes())
+					.containsExactly(DispatcherType.REQUEST);
 		});
 	}
 

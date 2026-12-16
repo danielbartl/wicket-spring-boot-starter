@@ -53,6 +53,7 @@ builds on this one and adds Wicket Oat, Spring Modulith and MongoDB, at versions
 - **Externalized Settings**: Configure Wicket's execution mode (`DEVELOPMENT` vs `DEPLOYMENT`) and the filter's path, name and order directly from Spring properties.
 - **IDE Auto-Completion Support**: Ships with built-in configuration metadata, enabling auto-completion and documentation tooltips for Wicket properties in popular IDEs (IntelliJ, Eclipse, VS Code).
 - **Spring MVC Coexistence**: Requests Wicket does not handle fall through to Spring MVC, so `@RestController` endpoints work next to Wicket pages.
+- **HTTP Statuses for Exceptions**: A page lets a "not found" or "refused" from your services through, and the starter answers it with its status, as Spring MVC does: `@ResponseStatus` and `ResponseStatusException` work in Wicket pages too.
 - **DevTools Support**: Works with `spring-boot-devtools` out of the box: automatic restarts, the back button and restored pages keep working with `@SpringBean` fields.
 - **Test Starter**: `wicket-spring-boot-starter-test` brings `WicketTester` at the matching Wicket version, and `@WicketTest` hands each test a tester running your application with `@SpringBean` injection.
 
@@ -73,7 +74,69 @@ When it applies, it contributes:
 |---|---|
 | `webApplication` | The Wicket `WebApplication`. Falls back to a built-in default (see below) if you have not defined one. |
 | `springComponentInjectorRegistrar` | Adds Wicket's `SpringComponentInjector` to every `WebApplication` bean as soon as it is created, which is what makes `@SpringBean` work inside pages and components, and already in your application's `init()`. |
-| `wicketFilterRegistration` | Registers `WicketFilter` with the servlet container, mapped at `wicket.filter-path`, passing Wicket's filter-mapping and `configuration` init parameters from your settings. |
+| `wicketFilterRegistration` | Registers `WicketFilter` with the servlet container, mapped at `wicket.filter-path`, taking the dispatcher types in `wicket.dispatcher-types`, and passing Wicket's filter-mapping and `configuration` init parameters from your settings. |
+| `springExceptionMapperRegistrar` | Answers exceptions that carry an HTTP status with that status (see [Refusals and missing records](#refusals-and-missing-records)). |
+
+### Refusals and missing records
+
+A page loads its data from your services, and those report a missing record or a refusal by
+throwing. Wicket catches every exception itself and would answer each of them with its internal
+error page (500). The starter answers them the way Spring MVC does instead: when an exception in the
+cause chain is a `ResponseStatusException` (any Spring `ErrorResponse`), or its class is annotated
+with `@ResponseStatus`, the response gets that status:
+
+```java
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class TicketNotFoundException extends RuntimeException {
+    // ...
+}
+
+public class TicketPage extends WebPage {
+
+    @SpringBean
+    private Tickets tickets;
+
+    public TicketPage(PageParameters parameters) {
+        // throws TicketNotFoundException: the response is a 404
+        Ticket ticket = tickets.find(parameters.get("id").toLong());
+        // ...
+    }
+}
+```
+
+The same exception class then works in your REST controllers and in your Wicket pages. An Ajax call
+keeps Wicket's handling, since Wicket's Ajax script can't show a bare status: it sends the browser
+to Wicket's error page, or calls your failure handlers if you set Wicket's Ajax error strategy so.
+Everything else is Wicket's as before. If your application sets an exception mapper of its own in `init()`, it
+keeps it; set `wicket.exception-statuses.enabled=false` to keep Wicket's.
+
+### Error pages
+
+The container shows its error page for such a status. To make your own error pages Wicket pages, let
+the Wicket filter take the container's error dispatches, and map the statuses to mounted pages:
+
+```properties
+wicket.dispatcher-types=REQUEST,ERROR
+```
+
+```java
+@Bean
+ErrorPageRegistrar errorPages() {
+    return registry -> registry.addErrorPages(
+            new ErrorPage(HttpStatus.FORBIDDEN, "/errors/403"),
+            new ErrorPage(HttpStatus.NOT_FOUND, "/errors/404"));
+}
+```
+
+```java
+// in your WebApplication's init()
+mountPage("/errors/403", AccessDeniedPage.class);
+mountPage("/errors/404", NotFoundPage.class);
+```
+
+Keep such pages stateless, so that Wicket renders them within the error dispatch: a stateful page is
+answered with a redirect to its rendered version, and the status would be lost. With Spring
+Security, make `/errors/**` public: it authorizes error dispatches too.
 
 ### Living alongside Spring MVC
 
@@ -367,6 +430,8 @@ The following properties can be configured in your `application.properties` or `
 | `wicket.filter-name` | `wicket-filter` | The name of the registered Wicket servlet filter, which also names the Wicket application. While another Wicket application in the same JVM holds it, `-2`, `-3`, … is added (see [Tests that start a servlet container](#tests-that-start-a-servlet-container)). |
 | `wicket.filter-order` | `Ordered.LOWEST_PRECEDENCE` | Position of the Wicket filter in the servlet filter chain; lower values run earlier. |
 | `wicket.configuration` | `DEVELOPMENT` | The configuration type: `DEVELOPMENT` or `DEPLOYMENT`. |
+| `wicket.dispatcher-types` | `REQUEST` | Dispatcher types the Wicket filter takes; add `ERROR` for Wicket error pages (see [Error pages](#error-pages)). |
+| `wicket.exception-statuses.enabled` | `true` | Answers exceptions that carry an HTTP status with that status (see [Refusals and missing records](#refusals-and-missing-records)). |
 
 For example:
 ```properties

@@ -13,6 +13,7 @@
  */
 package dev.jbaby.wicket.springboot;
 
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -99,6 +100,25 @@ public class WicketAutoConfiguration {
 	}
 
 	/**
+	 * Makes the {@link WebApplication} bean answer exceptions that carry an HTTP status (an
+	 * {@link org.springframework.web.ErrorResponse} or a class annotated with
+	 * {@link org.springframework.web.bind.annotation.ResponseStatus}) with that status, as Spring
+	 * MVC does, through {@link SpringExceptionMapper}.
+	 * <p>
+	 * Leaves an application's own exception mapper alone. Set
+	 * {@code wicket.exception-statuses.enabled=false} to keep Wicket's.
+	 * </p>
+	 *
+	 * @return the post-processor setting the exception mapper on each {@link WebApplication} bean
+	 */
+	@Bean
+	@ConditionalOnProperty(prefix = "wicket.exception-statuses", name = "enabled", havingValue = "true",
+			matchIfMissing = true)
+	static SpringExceptionMapperRegistrar springExceptionMapperRegistrar() {
+		return new SpringExceptionMapperRegistrar();
+	}
+
+	/**
 	 * Creates and configures the {@link FilterRegistrationBean} for the {@link WicketFilter}.
 	 * <p>
 	 * Backs off when the application already registers a {@link WicketFilter}, either wrapped in its
@@ -121,7 +141,8 @@ public class WicketAutoConfiguration {
 
 	/**
 	 * Configures a {@link FilterRegistrationBean} for a given {@link WicketFilter}.
-	 * Sets up the filter mapping path, filter name, filter order and configuration type for Wicket.
+	 * Sets up the filter mapping path, filter name, filter order, dispatcher types and configuration
+	 * type for Wicket.
 	 *
 	 * @param properties the {@link WicketProperties} containing configuration details such as filter path,
 	 *                   filter name, filter order and runtime configuration type
@@ -135,6 +156,9 @@ public class WicketAutoConfiguration {
 		registration.addUrlPatterns(properties.getFilterPath());
 		registration.setName(availableFilterName(properties.getFilterName()));
 		registration.setOrder(properties.getFilterOrder());
+		if (!properties.getDispatcherTypes().isEmpty()) {
+			registration.setDispatcherTypes(EnumSet.copyOf(properties.getDispatcherTypes()));
+		}
 
 		// Specify configuration parameter mapping for Wicket
 		registration.addInitParameter(WicketFilter.FILTER_MAPPING_PARAM, properties.getFilterPath());
