@@ -22,6 +22,11 @@
 		injecting Spring beans into pages to overriding the filter registration.
 	</description>
 
+	<properties>
+		<!-- The version the README recommends -->
+		<wicket-testkit.version>0.4.0</wicket-testkit.version>
+	</properties>
+
 	<dependencies>
 		<!-- The Starter. It brings the web stack with it, so this example deliberately
 		     declares nothing else at compile scope. -->
@@ -43,6 +48,16 @@
 			<groupId>dev.jbaby</groupId>
 			<artifactId>wicket-spring-boot-starter-test</artifactId>
 			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- wicket-testkit, added in test scope as the README tells applications to: the test
+		     starter doesn't bring it. Its own Wicket dependencies are provided, so the tests run it
+		     against the starter's Wicket. -->
+		<dependency>
+			<groupId>dev.jbaby</groupId>
+			<artifactId>wicket-testkit</artifactId>
+			<version>${wicket-testkit.version}</version>
 			<scope>test</scope>
 		</dependency>
 
