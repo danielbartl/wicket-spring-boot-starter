@@ -121,6 +121,19 @@ modules included) in DevTools' restart classloader, next to your own classes. Wi
 (e.g. on the back button) against a stale copy of your classes and fail with a
 `ClassCastException` on every `@SpringBean` field.
 
+Every other library that references Wicket types has to move along, or the two classloaders
+mismatch the other way round. Libraries named `wicket-*`, such as Wicket Oat, are covered already. For
+one with another name, such as [Shadwick](https://github.com/danielbartl/shadwick), add a
+`META-INF/spring-devtools.properties` of your own under `src/main/resources`, unless the library
+ships one:
+
+```properties
+restart.include.shadwick=/shadwick-[\\w.-]+\\.jar
+```
+
+DevTools reads every such file on the classpath and adds up their patterns, so yours adds to the
+starter's instead of replacing it.
+
 On a restart your session survives, but by default the pages in it do not: Wicket keeps them in
 the servlet container's temporary directory, and Spring Boot creates a new one for every start of
 the embedded Tomcat. Requesting an old page then simply renders it afresh. To keep page state across

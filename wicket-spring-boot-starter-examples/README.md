@@ -35,6 +35,7 @@ every build rather than drifting out of date as untested sample code:
 | `wicket.*` properties actually reaching the filter | `WicketPropertiesBindingTest` |
 | Testing a page with `WicketTester`, without a servlet container | `WicketTesterQuickstartTest` (with the test starter's `@WicketTest`) |
 | That the starter alone is enough to boot a web application | `StarterSelfSufficiencyTest` |
+| A library not named `wicket-*` joining DevTools' restart classloader | `DevToolsLibraryRestartIncludeTest` (with `src/test/resources/META-INF/spring-devtools.properties`) |
 
 ## A note on the dependencies
 
@@ -42,7 +43,8 @@ This module depends on **nothing but the starter** at compile scope, and an enfo
 `pom.xml` keeps it that way. That is what makes `StarterSelfSufficiencyTest` meaningful: the
 embedded servlet container it boots can only have come from the starter. If you need another
 dependency here, it almost certainly belongs in the starter instead. In test scope it also has the
-test starter, `wicket-spring-boot-starter-test`, as an application would.
+test starter, `wicket-spring-boot-starter-test`, as an application would, and
+DevTools for `DevToolsLibraryRestartIncludeTest`.
 
 Note also that each test which starts a real servlet container sets its own `wicket.filter-name`.
 Wicket keys its application registry by that name and Spring caches test contexts, so tests would

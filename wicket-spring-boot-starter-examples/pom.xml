@@ -46,6 +46,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- DevToolsSettings, to check which jars join DevTools' restart classloader -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- TestRestTemplate: since Spring Boot 4, this is no longer pulled in transitively
 		     by spring-boot-starter-test and must be declared explicitly. -->
 		<dependency>
