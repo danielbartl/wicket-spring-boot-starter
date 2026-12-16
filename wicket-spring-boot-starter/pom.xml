@@ -53,6 +53,15 @@
 			</exclusions>
 		</dependency>
 
+		<!-- Lets Wicket create @SpringBean proxies for beans without a default constructor, such as
+		     any constructor-injected service. wicket-ioc declares it optional, and Mockito brings it
+		     onto the test classpath only, so without it tests pass and the running application fails. -->
+		<dependency>
+			<groupId>org.objenesis</groupId>
+			<artifactId>objenesis</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- Spring Boot AutoConfigure and Starter dependencies (versions managed by the
 		     spring-boot-dependencies BOM imported in the parent pom) -->
 		<dependency>

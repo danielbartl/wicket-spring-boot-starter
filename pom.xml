@@ -51,6 +51,8 @@
 
 		<spring-boot.version>4.2.0</spring-boot.version>
 		<wicket.version>11.1.0</wicket.version>
+		<!-- The version Wicket is built with; Spring Boot doesn't manage Objenesis -->
+		<objenesis.version>3.6</objenesis.version>
 
 		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -98,6 +100,11 @@
 				<groupId>org.apache.wicket</groupId>
 				<artifactId>wicket-tester</artifactId>
 				<version>${wicket.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.objenesis</groupId>
+				<artifactId>objenesis</artifactId>
+				<version>${objenesis.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

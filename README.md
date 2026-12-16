@@ -272,6 +272,10 @@ public class HomePage extends WebPage {
 }
 ```
 
+Pages stay serializable, because Wicket injects a lightweight proxy rather than the bean itself. For
+a bean without a default constructor, such as any service with constructor injection, Wicket creates
+that proxy with [Objenesis](https://objenesis.org); the starter brings it at runtime scope.
+
 Every Wicket page needs its markup, in an HTML file named after the class. Put it in
 `src/main/resources/com/example/HomePage.html`: Maven only copies resources from
 `src/main/resources`, so an HTML file next to the Java source would not end up on the classpath.
