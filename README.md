@@ -254,7 +254,7 @@ for the latest released version):
 <dependency>
     <groupId>dev.jbaby</groupId>
     <artifactId>wicket-spring-boot-starter</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
 </dependency>
 ```
 
@@ -267,7 +267,7 @@ brought [wicket-testkit](#finding-components-by-what-they-are); from 0.4.0 on it
 <dependency>
     <groupId>dev.jbaby</groupId>
     <artifactId>wicket-spring-boot-starter-test</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -284,8 +284,8 @@ Ensure you match the correct starter version with your Spring Boot and Java envi
 
 | Starter Version | Apache Wicket | Spring Boot | Spring Framework | Java |
 | :--- | :--- | :--- | :--- | :--- |
-| `0.4.x` (Upcoming) | `11.1.x` | `4.0.x`, `4.1.x`, `4.2.x` | `7.0.x`, `7.1.x` | 21 to 26 |
-| **`0.3.x`** (Current) | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
+| **`0.4.x`** (Current) | `11.1.x` | `4.0.x`, `4.1.x`, `4.2.x` | `7.0.x`, `7.1.x` | 21 to 26 |
+| `0.3.x` | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
 | `0.2.x` | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
 | `0.1.x` | `10.11.x` | `4.0.x`, `4.1.x` | `7.0.x` | 17 to 25 |
 
@@ -597,10 +597,10 @@ initializr:
           description: Build component-oriented, server-side web applications with Apache Wicket.
           groupId: dev.jbaby
           artifactId: wicket-spring-boot-starter
-          compatibilityRange: "[4.0.0,4.2.0-M1)"
+          compatibilityRange: "[4.0.0,4.3.0-M1)"
           mappings:
-            - compatibilityRange: "[4.0.0,4.2.0-M1)"
-              version: 0.3.0
+            - compatibilityRange: "[4.0.0,4.3.0-M1)"
+              version: 0.4.0
           links:
             - rel: reference
               href: https://github.com/danielbartl/wicket-spring-boot-starter

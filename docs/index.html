@@ -445,7 +445,7 @@
 	<div class="hero" id="top">
 		<div class="wrap hero-grid">
 			<div>
-				<span class="eyebrow"><span class="dot"></span>Apache Wicket 10 &middot; Spring Boot 4</span>
+				<span class="eyebrow"><span class="dot"></span>Apache Wicket 11 &middot; Spring Boot 4</span>
 				<h1>Apache Wicket on Spring Boot, <span class="accent">with a single dependency.</span></h1>
 				<p class="lead">
 					Add one starter and you have a running Wicket application: the filter is registered,
@@ -483,12 +483,12 @@
 <pre><code data-lang="xml">&lt;dependency&gt;
   &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
   &lt;artifactId&gt;wicket-spring-boot-starter&lt;/artifactId&gt;
-  &lt;version&gt;0.3.0&lt;/version&gt;
+  &lt;version&gt;0.4.0&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
 				</div>
 				<div class="tab-panel" id="dep-gradle" role="tabpanel" aria-labelledby="tab-gradle" hidden>
 <pre><code data-lang="gradle">dependencies {
-  implementation 'dev.jbaby:wicket-spring-boot-starter:0.3.0'
+  implementation 'dev.jbaby:wicket-spring-boot-starter:0.4.0'
 }</code></pre>
 				</div>
 			</div>
@@ -615,7 +615,8 @@ public class WicketApplication extends WebApplication {
 						<p>
 							Use Wicket&rsquo;s standard <code>@SpringBean</code> on fields of any page, panel or
 							component. Injection is wired up for you, and it already works inside your
-							application&rsquo;s <code>init()</code>.
+							application&rsquo;s <code>init()</code>. Services with constructor injection work
+							too: the starter brings Objenesis, which Wicket needs to proxy them.
 						</p>
 						<div class="result">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -645,7 +646,7 @@ public class WicketApplication extends WebApplication {
 			<div class="section-head">
 				<div class="kicker">Features</div>
 				<h2>Everything Wicket needs from Spring Boot, and nothing more.</h2>
-				<p>A single auto-configuration that switches itself on for servlet web applications with Wicket on the classpath.</p>
+				<p>An auto-configuration that switches itself on for servlet web applications with Wicket on the classpath, and fits Wicket to Spring Security when your application has it.</p>
 			</div>
 			<div class="features">
 				<div class="card feature">
@@ -677,6 +678,21 @@ public class WicketApplication extends WebApplication {
 					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
 					<h3>DevTools ready</h3>
 					<p>Automatic restarts work, stored pages restore correctly and sessions survive. <a href="#devtools">See how</a>.</p>
+				</div>
+				<div class="card feature">
+					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+					<h3>Statuses for exceptions</h3>
+					<p>A service&rsquo;s &ldquo;not found&rdquo; or &ldquo;refused&rdquo; answers 404 or 403, not 500: <code>@ResponseStatus</code> and <code>ResponseStatusException</code> work in pages, as in Spring MVC.</p>
+				</div>
+				<div class="card feature">
+					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 14h6"/></svg></div>
+					<h3>Wicket error pages</h3>
+					<p>Let the filter take the container&rsquo;s error dispatches with <code>wicket.dispatcher-types</code>, and your 403 and 404 pages can be Wicket pages.</p>
+				</div>
+				<div class="card feature">
+					<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></div>
+					<h3>Spring Security ready</h3>
+					<p>Forms and Ajax work without a CSRF token while Wicket&rsquo;s resource isolation guards them, and refusals send visitors to sign-in or answer 403.</p>
 				</div>
 			</div>
 		</div>
@@ -759,6 +775,31 @@ wicket.filter-order=0</code></pre>
 
 				<div class="card guide">
 					<div>
+						<h3>Add Spring Security</h3>
+						<p>
+							Write your security configuration as for any Spring Boot application: it doesn&rsquo;t
+							have to know about Wicket. The starter leaves the calls of Wicket&rsquo;s pages to
+							Wicket&rsquo;s resource isolation instead of Spring&rsquo;s CSRF check, lets everyone
+							load Wicket&rsquo;s CSS and scripts, and hands a <code>@PreAuthorize</code> refusal back
+							to Spring Security: sign-in for visitors, 403 for signed-in users.
+						</p>
+						<p>Signing out, your sign-in page and your error pages stay yours. Spring MVC keeps Spring&rsquo;s CSRF check.</p>
+					</div>
+					<div class="code">
+						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">SecurityConfig.java</span><button class="copy" type="button">Copy</button></div>
+<pre><code data-lang="java">@Bean
+SecurityFilterChain security(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests(requests -&gt; requests
+                    .requestMatchers("/errors/**").permitAll()
+                    .anyRequest().authenticated())
+            .formLogin(Customizer.withDefaults());
+    return http.build();
+}</code></pre>
+					</div>
+				</div>
+
+				<div class="card guide">
+					<div>
 						<h3>Deploy as a WAR</h3>
 						<p>
 							The embedded Tomcat does not commit you to it. Use Spring Boot&rsquo;s usual recipe:
@@ -782,15 +823,15 @@ wicket.filter-order=0</code></pre>
 						<h3>Test pages with WicketTester</h3>
 						<p>
 							Add <code>wicket-spring-boot-starter-test</code> in test scope, at the starter's
-							version. It brings <code>WicketTester</code> at the matching Wicket version, Spring
-							Boot's test starter and <a href="https://danielbartl.github.io/wicket-testkit/">wicket-testkit</a>.
+							version. It brings <code>WicketTester</code> at the matching Wicket version and Spring
+							Boot's test starter.
 						</p>
 						<p>
 							<code>@WicketTest</code> starts your application without a servlet container and hands every
 							test a tester running a new instance of your <code>WebApplication</code>, with
-							<code>@SpringBean</code> injection, destroyed when the test ends. Ask for a
-							<code>WicketTestkit</code> too, and find components by type, <code>wicket:id</code>, label
-							and row instead of by path.
+							<code>@SpringBean</code> injection, destroyed when the test ends. To find components by
+							type, <code>wicket:id</code>, label and row instead of by path, add
+							<a href="https://danielbartl.github.io/wicket-testkit/">wicket-testkit</a> in test scope.
 						</p>
 					</div>
 					<div class="codes">
@@ -808,13 +849,13 @@ wicket.filter-order=0</code></pre>
 <pre><code data-lang="xml">&lt;dependency&gt;
   &lt;groupId&gt;dev.jbaby&lt;/groupId&gt;
   &lt;artifactId&gt;wicket-spring-boot-starter-test&lt;/artifactId&gt;
-  &lt;version&gt;0.3.0&lt;/version&gt;
+  &lt;version&gt;0.4.0&lt;/version&gt;
   &lt;scope&gt;test&lt;/scope&gt;
 &lt;/dependency&gt;</code></pre>
 							</div>
 							<div class="tab-panel" id="test-dep-gradle" role="tabpanel" aria-labelledby="tab-test-gradle" hidden>
 <pre><code data-lang="gradle">dependencies {
-  testImplementation 'dev.jbaby:wicket-spring-boot-starter-test:0.3.0'
+  testImplementation 'dev.jbaby:wicket-spring-boot-starter-test:0.4.0'
 }</code></pre>
 							</div>
 						</div>
@@ -824,11 +865,10 @@ wicket.filter-order=0</code></pre>
 class HomePageTest {
 
     @Test
-    void greetsTheVisitor(WicketTester tester, WicketTestkit kit) {
+    void greetsTheVisitor(WicketTester tester) {
         tester.startPage(HomePage.class);
 
-        kit.assertLabel(locate(Label.class).withId("message"),
-            "Hello from Spring, Wicket!");
+        tester.assertLabel("message", "Hello from Spring, Wicket!");
     }
 }</code></pre>
 						</div>
@@ -840,16 +880,17 @@ class HomePageTest {
 						<h3>Test with a real server</h3>
 						<p>
 							Wicket keys its application registry by filter name, and Spring caches test contexts
-							for the whole JVM. Two tests that each start a real servlet container would collide on
-							the default name, so give each of them its own.
+							for the whole JVM. While another context holds the name, the starter adds a suffix
+							(<code>wicket-filter-2</code>), so tests with contexts of their own start side by side.
 						</p>
-						<p>Tests using the default mock environment never start the filter and need nothing.</p>
+						<p>
+							With one context per JVM, as in production, the name stays as configured, so Wicket
+							sessions and stored pages carry over between runs and nodes.
+						</p>
 					</div>
 					<div class="code">
 						<div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="file">MyIntegrationTest.java</span><button class="copy" type="button">Copy</button></div>
-<pre><code data-lang="java">@SpringBootTest(
-        webEnvironment = WebEnvironment.RANDOM_PORT,
-        properties = "wicket.filter-name=my-test-filter")
+<pre><code data-lang="java">@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class MyIntegrationTest {
     // ...
 }</code></pre>
@@ -874,8 +915,12 @@ class MyIntegrationTest {
 					<tbody>
 						<tr><td><code>wicket.enabled</code></td><td data-label="Default"><code>true</code></td><td data-label="What it does" class="desc">Set to <code>false</code> to switch the whole auto-configuration off.</td></tr>
 						<tr><td><code>wicket.configuration</code></td><td data-label="Default"><code>DEVELOPMENT</code></td><td data-label="What it does" class="desc">Wicket&rsquo;s runtime mode: <code>DEVELOPMENT</code> or <code>DEPLOYMENT</code>.</td></tr>
+						<tr><td><code>wicket.dispatcher-types</code></td><td data-label="Default"><code>REQUEST</code></td><td data-label="What it does" class="desc">Dispatcher types the filter takes; add <code>ERROR</code> for Wicket error pages.</td></tr>
+						<tr><td><code>wicket.exception-statuses.enabled</code></td><td data-label="Default"><code>true</code></td><td data-label="What it does" class="desc">Answers exceptions that carry an HTTP status with that status, as Spring MVC does.</td></tr>
+						<tr><td><code>wicket.security.enabled</code></td><td data-label="Default"><code>true</code></td><td data-label="What it does" class="desc">With Spring Security on the classpath, fits Wicket to it.</td></tr>
+						<tr><td><code>wicket.security.public-resources</code></td><td data-label="Default"><code>true</code></td><td data-label="What it does" class="desc">With Spring Security, lets everyone load the files packaged with Wicket and your components.</td></tr>
 						<tr><td><code>wicket.filter-path</code></td><td data-label="Default"><code>/*</code></td><td data-label="What it does" class="desc">URL pattern the Wicket filter is mapped to, e.g. <code>/app/*</code>.</td></tr>
-						<tr><td><code>wicket.filter-name</code></td><td data-label="Default"><code>wicket-filter</code></td><td data-label="What it does" class="desc">Name of the registered filter, which also names the Wicket application.</td></tr>
+						<tr><td><code>wicket.filter-name</code></td><td data-label="Default"><code>wicket-filter</code></td><td data-label="What it does" class="desc">Name of the registered filter, which also names the Wicket application. Gets a suffix while another application in the same JVM holds it.</td></tr>
 						<tr><td><code>wicket.filter-order</code></td><td data-label="Default"><code>LOWEST_PRECEDENCE</code></td><td data-label="What it does" class="desc">Position of the Wicket filter in the servlet filter chain; lower values run earlier.</td></tr>
 					</tbody>
 				</table>
@@ -960,7 +1005,12 @@ class MyIntegrationTest {
 							<div class="chips"><span class="chip wicket">wicket-*.jar</span><span class="chip wicket">wicketstuff-*.jar</span><span class="chip app">HomePage</span><span class="chip app">GreetingService</span></div>
 						</div>
 					</div>
-					<p>You do not need to do anything: DevTools reads the file straight from the starter jar.</p>
+					<p>
+						You do not need to do anything: DevTools reads the file straight from the starter jar. Only
+						a library that uses Wicket under another name, such as Shadwick, needs an entry of its own:
+						a line <code>restart.include.shadwick=/shadwick-[\\w.-]+\\.jar</code> in your
+						<code>META-INF/spring-devtools.properties</code>, which DevTools adds to the starter&rsquo;s.
+					</p>
 				</div>
 			</div>
 
@@ -1000,14 +1050,14 @@ server.tomcat.basedir=target/tomcat</code></pre>
 				<p>Each release pins a Wicket version and the Spring Boot lines it has been tested with, by an integration test shaped like a freshly generated Spring Boot project.</p>
 			</div>
 			<div class="compat">
-				<div class="card"><div class="label">Starter</div><div class="value">0.3.x</div></div>
-				<div class="card"><div class="label">Apache Wicket</div><div class="value">10.11</div></div>
-				<div class="card"><div class="label">Spring Boot</div><div class="value">4.0 &amp; 4.1</div></div>
-				<div class="card"><div class="label">Java</div><div class="value">17 to 25</div></div>
+				<div class="card"><div class="label">Starter</div><div class="value">0.4.x</div></div>
+				<div class="card"><div class="label">Apache Wicket</div><div class="value">11.1</div></div>
+				<div class="card"><div class="label">Spring Boot</div><div class="value">4.0 to 4.2</div></div>
+				<div class="card"><div class="label">Java</div><div class="value">21 to 26</div></div>
 			</div>
 			<p class="note">
-				Java 26 and later need Wicket 10.12, which fixes how Wicket creates its <code>@SpringBean</code>
-				proxies there. A later starter release will move to it once it is out.
+				Starter 0.3.x stays on Wicket 10.11, for Spring Boot 4.0 and 4.1 and Java 17 to 25. Wicket 11
+				needs Java 21, and creates its <code>@SpringBean</code> proxies correctly on Java 26 too.
 			</p>
 		</div>
 	</section>
