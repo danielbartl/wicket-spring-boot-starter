@@ -25,6 +25,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Verifies that the {@code wicket.*} properties set in this example's
  * {@code application.properties} are actually bound and applied to the registered Wicket
  * filter, rather than the starter's built-in defaults.
+ * <p>
+ * The other tests' cached contexts may hold the configured filter name, since Spring keeps them for
+ * the lifetime of the JVM. The starter then adds a suffix, as it does for any second context.
+ * </p>
  *
  * @author Daniel Bartl
  */
@@ -40,8 +44,8 @@ class WicketPropertiesBindingTest {
 
 		// when: the application starts for this test
 
-		// then
-		assertThat(wicketFilterRegistration.getFilterName()).isEqualTo("wicket-example-filter");
+		// then: named as configured, with a suffix while another test's context in this JVM holds the name
+		assertThat(wicketFilterRegistration.getFilterName()).matches("wicket-example-filter(-\\d+)?");
 		assertThat(wicketFilterRegistration.getUrlPatterns()).containsExactly("/*");
 		assertThat(wicketFilterRegistration.getInitParameters())
 				.containsEntry("configuration", RuntimeConfigurationType.DEVELOPMENT.name());
