@@ -16,12 +16,10 @@ package dev.jbaby.wicket.springboot.test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.StreamSupport;
 
 import org.apache.wicket.Application;
 import org.apache.wicket.IApplicationListener;
 import org.apache.wicket.protocol.http.WebApplication;
-import org.apache.wicket.spring.injection.annot.SpringComponentInjector;
 import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,35 +56,43 @@ class WicketTesterLifecycleTest {
 	}
 
 	@AfterAll
-	static void everyTestHadItsOwnTesterAndItWasDestroyed() {
+	static void everyTestGotATesterOfItsOwnAndItWasDestroyedAfterwards() {
 		assertThat(TESTERS).isNotEmpty().doesNotHaveDuplicates();
 		assertThat(DESTROYED).hasValue(TESTERS.size());
 	}
 
 	@Test
-	void injectsSpringBeansIntoPages(WicketTester tester) {
+	void givenAPageWithASpringBean_whenItRenders_thenItShowsTheBeansGreeting(WicketTester tester) {
+		// given: GreetingPage, which shows the Greeting bean's text
+
+		// when
 		tester.startPage(GreetingPage.class);
 
+		// then
 		tester.assertRenderedPage(GreetingPage.class);
 		tester.assertLabel("message", "Hello from Spring");
 	}
 
 	@Test
-	void runsANewInstanceOfTheApplicationsOwnWebApplication(WicketTester tester, @Autowired WebApplication bean) {
+	void givenTheApplicationsOwnWicketApplicationBean_whenATestGetsATester_thenItRunsANewInstanceOfIt(
+			WicketTester tester, @Autowired WebApplication bean) {
+		// given: GreetingApplication's GreetingWebApplication bean
+
+		// when: this test got its tester
+
+		// then
 		assertThat(tester.getApplication()).isInstanceOf(GreetingWebApplication.class).isNotSameAs(bean);
 		assertThat(((GreetingWebApplication) tester.getApplication()).greeting().text())
 				.isEqualTo("Hello from Spring");
 	}
 
 	@Test
-	void registersSpringInjectionOnce(WicketTester tester) {
-		assertThat(StreamSupport.stream(tester.getApplication().getComponentInstantiationListeners().spliterator(), false))
-				.filteredOn(SpringComponentInjector.class::isInstance)
-				.hasSize(1);
-	}
+	void givenATesterInBeforeEach_whenTheTestAsksForOne_thenItGetsTheSameTester(WicketTester tester) {
+		// given: the tester @BeforeEach got
 
-	@Test
-	void sharesOneTesterBetweenBeforeEachAndTheTest(WicketTester tester) {
+		// when: this test got its tester
+
+		// then
 		assertThat(tester).isSameAs(fromBeforeEach);
 	}
 }

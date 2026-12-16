@@ -28,9 +28,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 class WicketTesterExtensionTest {
 
 	@Test
-	void resolvesATesterOnAPlainSpringBootTest(WicketTester tester) {
+	void givenAPlainSpringBootTest_whenAPageWithASpringBeanRenders_thenItShowsTheBeansGreeting(WicketTester tester) {
+		// given: @SpringBootTest with WicketTesterExtension
+
+		// when
 		tester.startPage(GreetingPage.class);
 
+		// then
 		tester.assertLabel("message", "Hello from Spring");
 	}
 }

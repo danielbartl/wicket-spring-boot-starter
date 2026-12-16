@@ -25,9 +25,13 @@ import org.junit.jupiter.api.Test;
 class WicketTestPropertiesTest {
 
 	@Test
-	void passesPropertiesToTheApplication(WicketTester tester) {
+	void givenAPropertyInTheAnnotation_whenAPageRenders_thenTheApplicationUsesIt(WicketTester tester) {
+		// given: greeting.text in @WicketTest
+
+		// when
 		tester.startPage(GreetingPage.class);
 
+		// then
 		tester.assertLabel("message", "Hello from a property");
 	}
 }

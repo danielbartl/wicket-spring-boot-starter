@@ -24,17 +24,25 @@ class DemoApplicationTest {
 	private int port;
 
 	@Test
-	void rendersAWicketPageWithAnInjectedSpringBean() throws Exception {
+	void givenAPageInjectingASpringBean_whenTheRootIsRequested_thenThePageShowsTheBeansGreeting() throws Exception {
+		// given: DemoWicketApplication, whose home page shows GreetingService's greeting
+
+		// when
 		HttpResponse<String> response = get("/");
 
+		// then
 		assertThat(response.statusCode()).isEqualTo(200);
 		assertThat(response.body()).contains("Hello from a Spring bean");
 	}
 
 	@Test
-	void springMvcAnswersBehindTheWicketFilter() throws Exception {
+	void givenARestController_whenItsEndpointIsRequested_thenSpringMvcAnswersBehindTheWicketFilter() throws Exception {
+		// given: PingController, at /api/ping
+
+		// when
 		HttpResponse<String> response = get("/api/ping");
 
+		// then
 		assertThat(response.statusCode()).isEqualTo(200);
 		assertThat(response.body()).isEqualTo("pong");
 	}

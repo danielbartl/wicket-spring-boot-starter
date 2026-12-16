@@ -34,9 +34,14 @@ import org.springframework.context.annotation.Import;
 class WicketTesterQuickstartTest {
 
 	@Test
-	void rendersTheQuickstartPageWithItsInjectedService(WicketTester tester) {
+	void givenTheQuickstartApplication_whenItsHomePageRenders_thenItShowsTheGreetingOfTheSpringBean(
+			WicketTester tester) {
+		// given: QuickstartConfig
+
+		// when
 		tester.startPage(QuickstartHomePage.class);
 
+		// then
 		tester.assertRenderedPage(QuickstartHomePage.class);
 		tester.assertLabel("message", "Hello from Spring, Wicket!");
 	}

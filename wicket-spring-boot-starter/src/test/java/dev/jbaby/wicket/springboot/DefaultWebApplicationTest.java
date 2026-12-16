@@ -13,7 +13,6 @@
  */
 package dev.jbaby.wicket.springboot;
 
-import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.request.resource.PackageResourceReference;
 import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.AfterEach;
@@ -23,6 +22,9 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
+ * The starter's default application, which runs when an application has no Wicket application of
+ * its own: a single home page that tells the developer the starter works.
+ *
  * @author Daniel Bartl
  */
 class DefaultWebApplicationTest {
@@ -30,34 +32,40 @@ class DefaultWebApplicationTest {
 	private WicketTester tester;
 
 	@BeforeEach
-	void setUp() {
+	void startTheDefaultApplication() {
 		tester = new WicketTester(new DefaultWebApplication());
 	}
 
 	@AfterEach
-	void tearDown() {
+	void destroyTheApplication() {
 		tester.destroy();
 	}
 
 	@Test
-	void homePageIsTheDefaultHomePage() {
-		assertThat(tester.getApplication().getHomePage()).isEqualTo(DefaultHomePage.class);
-	}
+	void whenTheRootIsRequested_thenTheDefaultHomePageRenders() {
+		// when
+		tester.executeUrl("");
 
-	@Test
-	void rendersDefaultHomePageWithTheWicketVersionLabel() {
-		tester.startPage(DefaultHomePage.class);
-
+		// then
 		tester.assertRenderedPage(DefaultHomePage.class);
-		tester.assertComponent("version", Label.class);
 	}
 
 	@Test
-	void linksItsStylesheetAndMarkAsPackageResourcesRatherThanFromTheApplicationRoot() {
+	void whenTheHomePageRenders_thenItShowsTheWicketVersion() {
+		// when
 		tester.startPage(DefaultHomePage.class);
 
-		String markup = tester.getLastResponseAsString();
-		assertThat(markup)
+		// then
+		assertThat(visibleText()).containsPattern("Apache Wicket \\d+\\.\\d+");
+	}
+
+	@Test
+	void whenTheHomePageRenders_thenItLinksItsStylesheetAndMarkAsPackageResources() {
+		// when
+		tester.startPage(DefaultHomePage.class);
+
+		// then
+		assertThat(tester.getLastResponseAsString())
 				.contains("wicket/resource/dev.jbaby.wicket.springboot.DefaultHomePage/style")
 				.contains("wicket/resource/dev.jbaby.wicket.springboot.DefaultHomePage/mark")
 				.doesNotContain("href=\"style.css\"")
@@ -65,16 +73,24 @@ class DefaultWebApplicationTest {
 	}
 
 	@Test
-	void servesTheStylesheetAsAPackageResource() {
+	void whenTheStylesheetIsRequested_thenItIsServed() {
+		// when
 		tester.startResourceReference(new PackageResourceReference(DefaultHomePage.class, "style.css"));
 
+		// then
 		assertThat(tester.getLastResponse().getStatus()).isEqualTo(200);
 	}
 
 	@Test
-	void servesTheMarkAsAPackageResource() {
+	void whenTheMarkIsRequested_thenItIsServed() {
+		// when
 		tester.startResourceReference(new PackageResourceReference(DefaultHomePage.class, "mark.svg"));
 
+		// then
 		assertThat(tester.getLastResponse().getStatus()).isEqualTo(200);
+	}
+
+	private String visibleText() {
+		return tester.getLastResponseAsString().replaceAll("<[^>]+>", "");
 	}
 }

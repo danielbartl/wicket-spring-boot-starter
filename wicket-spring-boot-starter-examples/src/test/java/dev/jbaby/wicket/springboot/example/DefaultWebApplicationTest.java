@@ -22,18 +22,17 @@ import org.springframework.context.annotation.Configuration;
 import dev.jbaby.wicket.springboot.DefaultWebApplication;
 import dev.jbaby.wicket.springboot.WicketAutoConfiguration;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Verifies that the starter auto-configures {@link DefaultWebApplication}
- * when no custom {@link WebApplication} bean is present in the application context.
+ * Without a Wicket application of its own, an application runs the starter's default one.
  *
  * @author Daniel Bartl
  */
 @SpringBootTest(classes = DefaultWebApplicationTest.TestConfig.class)
-public class DefaultWebApplicationTest {
+class DefaultWebApplicationTest {
 
+	/** The starter's auto-configuration and nothing else. */
 	@Configuration
 	@ImportAutoConfiguration(WicketAutoConfiguration.class)
 	static class TestConfig {
@@ -43,8 +42,12 @@ public class DefaultWebApplicationTest {
 	private WebApplication webApplication;
 
 	@Test
-	public void testDefaultWebApplicationIsLoaded() {
-		assertNotNull(webApplication);
-		assertTrue(webApplication instanceof DefaultWebApplication);
+	void givenNoWicketApplicationOfItsOwn_whenTheApplicationStarts_thenTheStartersDefaultApplicationRuns() {
+		// given: TestConfig, without a WebApplication bean
+
+		// when: the application starts for this test
+
+		// then
+		assertThat(webApplication).isInstanceOf(DefaultWebApplication.class);
 	}
 }

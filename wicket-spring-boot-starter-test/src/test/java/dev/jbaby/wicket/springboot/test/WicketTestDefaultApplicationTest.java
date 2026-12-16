@@ -29,11 +29,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WicketTestDefaultApplicationTest {
 
 	@Test
-	void runsTheStartersDefaultApplication(WicketTester tester) {
-		assertThat(tester.getApplication()).isInstanceOf(DefaultWebApplication.class);
+	void givenNoWicketApplicationOfItsOwn_whenATestRendersTheHomePage_thenTheStartersDefaultApplicationAnswers(
+			WicketTester tester) {
+		// given: BareApplication
 
+		// when
 		tester.startPage(DefaultHomePage.class);
 
+		// then
+		assertThat(tester.getApplication()).isInstanceOf(DefaultWebApplication.class);
 		tester.assertRenderedPage(DefaultHomePage.class);
 	}
 }

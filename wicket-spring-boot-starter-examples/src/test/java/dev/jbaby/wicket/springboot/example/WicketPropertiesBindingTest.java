@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import dev.jbaby.wicket.springboot.WicketProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,21 +32,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WicketPropertiesBindingTest {
 
 	@Autowired
-	private WicketProperties wicketProperties;
-
-	@Autowired
 	private FilterRegistrationBean<?> wicketFilterRegistration;
 
 	@Test
-	void bindsWicketPropertiesFromApplicationProperties() {
-		assertThat(wicketProperties.getFilterPath()).isEqualTo("/*");
-		assertThat(wicketProperties.getFilterName()).isEqualTo("wicket-example-filter");
-		assertThat(wicketProperties.getConfiguration()).isEqualTo(RuntimeConfigurationType.DEVELOPMENT);
-	}
+	void givenWicketPropertiesInApplicationProperties_whenTheApplicationStarts_thenTheWicketFilterIsRegisteredWithThem() {
+		// given: this module's application.properties
 
-	@Test
-	void appliesThePropertiesToTheRegisteredWicketFilter() {
+		// when: the application starts for this test
+
+		// then
 		assertThat(wicketFilterRegistration.getFilterName()).isEqualTo("wicket-example-filter");
 		assertThat(wicketFilterRegistration.getUrlPatterns()).containsExactly("/*");
+		assertThat(wicketFilterRegistration.getInitParameters())
+				.containsEntry("configuration", RuntimeConfigurationType.DEVELOPMENT.name());
 	}
 }

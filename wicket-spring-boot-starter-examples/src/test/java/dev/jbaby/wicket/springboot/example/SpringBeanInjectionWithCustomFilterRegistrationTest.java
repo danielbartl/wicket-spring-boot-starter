@@ -46,9 +46,13 @@ class SpringBeanInjectionWithCustomFilterRegistrationTest {
 	private TestRestTemplate restTemplate;
 
 	@Test
-	void stillInjectsSpringBeansWhenTheFilterRegistrationIsOverridden() {
+	void givenAWicketFilterRegistrationOfItsOwn_whenTheHomePageIsRequested_thenItShowsTheGreetingOfTheSpringBean() {
+		// given: CustomRegistrationConfig
+
+		// when
 		ResponseEntity<String> response = restTemplate.getForEntity("/", String.class);
 
+		// then
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(response.getBody()).contains("Hello from Spring, Wicket!");
 	}

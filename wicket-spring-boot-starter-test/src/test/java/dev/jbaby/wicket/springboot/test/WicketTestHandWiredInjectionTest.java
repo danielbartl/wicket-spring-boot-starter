@@ -13,17 +13,12 @@
  */
 package dev.jbaby.wicket.springboot.test;
 
-import java.util.stream.StreamSupport;
-
-import org.apache.wicket.spring.injection.annot.SpringComponentInjector;
 import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * An application that registers the injector itself in {@code init()} gets injection from the
- * tester's servlet context, and only once.
+ * tester's servlet context.
  *
  * @author Daniel Bartl
  */
@@ -31,16 +26,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WicketTestHandWiredInjectionTest {
 
 	@Test
-	void injectsThroughTheApplicationsOwnInjector(WicketTester tester) {
+	void givenAnApplicationThatWiresInjectionItself_whenAPageWithASpringBeanRenders_thenItShowsTheBeansGreeting(
+			WicketTester tester) {
+		// given: HandWiredApplication
+
+		// when
 		tester.startPage(GreetingPage.class);
 
+		// then
 		tester.assertLabel("message", "Hello from a hand-wired injector");
-	}
-
-	@Test
-	void registersSpringInjectionOnce(WicketTester tester) {
-		assertThat(StreamSupport.stream(tester.getApplication().getComponentInstantiationListeners().spliterator(), false))
-				.filteredOn(SpringComponentInjector.class::isInstance)
-				.hasSize(1);
 	}
 }

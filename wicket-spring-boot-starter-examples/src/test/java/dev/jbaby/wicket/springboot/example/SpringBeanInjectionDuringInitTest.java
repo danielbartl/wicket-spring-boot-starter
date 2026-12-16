@@ -41,7 +41,12 @@ class SpringBeanInjectionDuringInitTest {
 	private InitInjectingWebApplication application;
 
 	@Test
-	void springBeansCanBeInjectedFromTheApplicationsInit() {
+	void givenAnApplicationWhoseInitInjectsASpringBean_whenTheServerStarts_thenInitGetsTheBean() {
+		// given: InitInjectingWebApplication
+
+		// when: the server starts for this test
+
+		// then
 		assertThat(application.greetingSeenDuringInit).isEqualTo("Hello from Spring, Wicket!");
 	}
 

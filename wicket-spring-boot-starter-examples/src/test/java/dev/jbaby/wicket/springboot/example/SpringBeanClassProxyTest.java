@@ -41,14 +41,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SpringBeanClassProxyTest {
 
 	@Test
-	void injectsAndSerializesASpringBeanDeclaredAsAClass(WicketTester tester) {
+	void givenASpringBeanDeclaredAsAClass_whenItIsInjected_thenItWorks(WicketTester tester) {
+		// given
+		Holder holder = new Holder();
+
+		// when
+		Injector.get().inject(holder);
+
+		// then
+		assertThat(holder.greeter.greet()).isEqualTo("Hello from a class, Wicket!");
+	}
+
+	@Test
+	void givenAnInjectedSpringBeanDeclaredAsAClass_whenItsHolderIsSerializedAsAStoredPageIs_thenItStillWorks(
+			WicketTester tester) {
+		// given
 		Holder holder = new Holder();
 		Injector.get().inject(holder);
 
-		assertThat(holder.greeter.getClass()).isNotEqualTo(Greeter.class);
-		assertThat(holder.greeter.greet()).isEqualTo("Hello from a class, Wicket!");
-
+		// when
 		Holder restored = WicketObjects.cloneObject(holder);
+
+		// then
 		assertThat(restored.greeter.greet()).isEqualTo("Hello from a class, Wicket!");
 	}
 

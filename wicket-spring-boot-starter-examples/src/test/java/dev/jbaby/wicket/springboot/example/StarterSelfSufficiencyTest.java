@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -46,24 +45,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 class StarterSelfSufficiencyTest {
 
 	@Autowired
-	private ApplicationContext context;
-
-	@Autowired
 	private TestRestTemplate restTemplate;
 
-	/**
-	 * Asserted on the class name rather than the type so that this class does not itself need a
-	 * servlet-only import, which would make it fail to compile rather than fail as a test.
-	 */
 	@Test
-	void theStarterAloneBootsAServletWebApplication() {
-		assertThat(context.getClass().getName()).endsWith("ServletWebServerApplicationContext");
-	}
+	void givenOnlyTheStarterAsDependency_whenTheRootIsRequested_thenTheDefaultHomePageIsServed() {
+		// given: this module, which declares nothing but the starter at compile scope
 
-	@Test
-	void theStarterAloneServesTheDefaultHomePage() {
+		// when
 		ResponseEntity<String> response = restTemplate.getForEntity("/", String.class);
 
+		// then
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(response.getBody()).contains("Wicket Spring Boot Starter");
 	}

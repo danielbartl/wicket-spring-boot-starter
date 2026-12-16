@@ -13,26 +13,30 @@
  */
 package dev.jbaby.wicket.springboot.example;
 
+import dev.jbaby.wicket.springboot.DefaultWebApplication;
 import org.apache.wicket.protocol.http.WebApplication;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Basic Spring Boot context integration test.
+ * The example application, which has no Wicket application of its own, starts with the starter's.
  *
  * @author Daniel Bartl
  */
 @SpringBootTest
-public class ExampleApplicationTest {
+class ExampleApplicationTest {
 
 	@Autowired
 	private WebApplication webApplication;
 
 	@Test
-	public void contextLoads() {
-		assertNotNull(webApplication);
+	void whenTheExampleApplicationStarts_thenItRunsTheStartersDefaultApplication() {
+		// when: the application starts for this test
+
+		// then
+		assertThat(webApplication).isInstanceOf(DefaultWebApplication.class);
 	}
 }

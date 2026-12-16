@@ -43,17 +43,25 @@ class WicketAndSpringMvcCoexistenceTest {
 	private TestRestTemplate restTemplate;
 
 	@Test
-	void springMvcEndpointsRemainReachableBehindTheWicketFilter() {
+	void givenARestController_whenItsEndpointIsRequested_thenSpringMvcAnswersBehindTheWicketFilter() {
+		// given: GreetingController, at /api/greeting
+
+		// when
 		ResponseEntity<String> response = restTemplate.getForEntity("/api/greeting", String.class);
 
+		// then
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(response.getBody()).isEqualTo("hello from spring mvc");
 	}
 
 	@Test
-	void wicketStillServesItsOwnPages() {
+	void givenARestController_whenTheRootIsRequested_thenWicketServesItsPage() {
+		// given: GreetingController, at /api/greeting
+
+		// when
 		ResponseEntity<String> response = restTemplate.getForEntity("/", String.class);
 
+		// then
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(response.getBody()).contains("Wicket Spring Boot Starter");
 	}

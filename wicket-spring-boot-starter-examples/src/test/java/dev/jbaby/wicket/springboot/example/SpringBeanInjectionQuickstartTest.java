@@ -42,9 +42,13 @@ class SpringBeanInjectionQuickstartTest {
 	private TestRestTemplate restTemplate;
 
 	@Test
-	void rendersCustomHomePageWithTheSpringInjectedGreeting() {
+	void givenTheQuickstartApplication_whenItsHomePageIsRequested_thenItShowsTheGreetingOfTheSpringBean() {
+		// given: QuickstartConfig
+
+		// when
 		String body = restTemplate.getForObject("/", String.class);
 
+		// then
 		assertThat(body).contains("Hello from Spring, Wicket!");
 	}
 
